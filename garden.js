@@ -1,4 +1,3 @@
-// חלק ד - הגינה שלי
 let plant;
 let log;
 let day;
@@ -15,6 +14,12 @@ function createPlant(choice) {
   return { name: "גזר", emoji: "🥕", height: 0, goal: 100, health: 100, maxHealth: 100, power: 12, fertilizer: 2 };
 }
 
+function getStageEmoji(p) {
+  if (p.height < 35) return "🌱";
+  if (p.height < 75) return "🌿";
+  return p.emoji;
+}
+
 function progressBar(value, max, color) {
   const percent = Math.round(Math.min(value, max) / max * 100);
   return `<div style="background:#ddd;border-radius:8px;height:16px;width:200px;margin:6px auto">
@@ -25,7 +30,7 @@ function progressBar(value, max, color) {
 function plantCard(p) {
   return `
     <div style="border: 2px solid #333; border-radius: 12px; padding: 12px; width: 250px; margin: 0 auto; background: #fafafa;">
-      <div style="font-size: 48px;">${p.emoji}</div>
+      <div style="font-size: 48px;">${getStageEmoji(p)}</div>
       <b>${p.name}</b>
       ${progressBar(p.height, p.goal, "#2e9e5b")}
       <div dir="ltr">📏 ${p.height} / ${p.goal} ס״מ</div>
@@ -71,6 +76,12 @@ function caterpillars(p) {
   return `🐛 זחלים אכלו מהעלים: ${damage}- נקודות בריאות`;
 }
 
+function rain(p) {
+  const heal = roll(8, 15);
+  p.health = Math.min(p.health + heal, p.maxHealth);
+  return `🌧️ גשם מרענן: +${heal} נקודות בריאות`;
+}
+
 function getResult() {
   if (plant.height >= plant.goal) return "grown";
   if (plant.health <= 0) return "wilted";
@@ -83,8 +94,9 @@ function nextDay(careAction) {
   log = careAction(plant);
 
   if (plant.height < plant.goal) {
-    const problem = Math.random() < 0.7 ? caterpillars : heatWave;
-    log = log + "<br>" + problem(plant);
+    const chance = Math.random();
+    const event = chance < 0.5 ? caterpillars : chance < 0.8 ? heatWave : rain;
+    log = log + "<br>" + event(plant);
   }
 
   day++;
